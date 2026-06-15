@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>菜刀的主頁</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 呼叫 Apple 系統級字體，若非蘋果裝置則降級使用 Noto Sans */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro TC", "SF Pro Text", "Helvetica Neue", "Noto Sans TC", sans-serif;
+            background-color: #f2f7fb;
+            /* 蘋果風：極致柔和的流體光暈背景 (Mesh Gradient) */
+            background-image: 
+                radial-gradient(at 80% 0%, hsla(328, 80%, 88%, 0.6) 0px, transparent 50%),
+                radial-gradient(at 0% 20%, hsla(210, 100%, 85%, 0.6) 0px, transparent 50%),
+                radial-gradient(at 80% 100%, hsla(280, 80%, 90%, 0.6) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(340, 100%, 85%, 0.6) 0px, transparent 50%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* 呼吸光暈動畫 (效能最佳化版) */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        /* VisionOS / 概念 iOS 27 頂級玻璃質感：立體邊框與折射陰影 */
+        .glass-panel { 
+            background: rgba(255, 255, 255, 0.45); 
+            backdrop-filter: blur(50px) saturate(200%); 
+            -webkit-backdrop-filter: blur(50px) saturate(200%); 
+            /* 雙層邊框與內發光，模擬真實玻璃厚度與切邊邊緣反射 */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.12), /* 底部大面積環境陰影 */
+                0 0 0 1px rgba(255, 255, 255, 0.2), /* 極細的外框線 */
+                inset 0 1.5px 2px rgba(255, 255, 255, 0.95), /* 頂部高光折射 */
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.15), /* 底部暗部厚度 */
+                inset 1.5px 0 2px rgba(255, 255, 255, 0.6), /* 左側微光 */
+                inset -1.5px 0 2px rgba(255, 255, 255, 0.15); /* 右側暗部 */
+        }
+
+        /* Apple 按鈕卡片：玻璃邊框厚度感 */
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.55); 
+            backdrop-filter: blur(25px) saturate(180%); 
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            /* 按鈕級別的厚度折射 */
+            box-shadow: 
+                0 10px 25px -5px rgba(0, 0, 0, 0.08),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+                inset 0 -1px 1.5px rgba(255, 255, 255, 0.2);
+            /* Apple 標準彈簧曲線 */
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, background-color 0.3s ease, border-color 0.3s ease; 
+            will-change: transform, background-color, box-shadow;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .glass-card:hover { 
+            background: rgba(255, 255, 255, 0.75); 
+            transform: scale(1.02); 
+            /* 懸浮時加深外陰影，增強頂部高光，模擬浮起效果 */
+            box-shadow: 
+                0 15px 35px -10px rgba(0, 0, 0, 0.15),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
+                inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.25); 
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 關鍵：按壓時微縮 (iOS 原生手感) */
+        .glass-card:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.45);
+            /* 按下時陰影收縮，邊緣高光變暗 */
+            box-shadow: 
+                0 4px 10px -2px rgba(0, 0, 0, 0.05),
+                inset 0 1px 1px rgba(255, 255, 255, 0.6),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        /* 專屬圖示的微縮玻璃邊框特效 (你截圖中發光的方塊) */
+        .glass-icon {
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.06),
+                inset 0 1px 1px rgba(255, 255, 255, 1),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        
+        .glass-card:hover .glass-icon {
+            background: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #60a5fa;
+            box-shadow: 
+                0 8px 18px rgba(59, 130, 246, 0.35),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.4),
+                inset 0 -1.5px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* 絲滑淡入 */
+        .fade-in { animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(15px) scale(0.98); } 
+            to { opacity: 1; transform: translateY(0) scale(1); } 
+        }
+
+        /* 大頭貼呼吸外發光 */
+        .avatar-glow { animation: float 6s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen relative overflow-x-hidden selection:bg-blue-200 selection:text-blue-900 flex items-center justify-center">
+
+    <!-- 讀取狀態 -->
+    <div id="loading-state" class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 text-gray-500 font-medium bg-white/40 backdrop-blur-xl transition-opacity duration-500">
+        <!-- 蘋果風乾淨載入圈 -->
+        <div class="w-10 h-10 border-[3px] border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
+    </div>
+
+    <div class="relative z-10 w-full flex justify-center py-10 px-4 text-gray-800">
+        
+        <!-- 前台展示 -->
+        <div id="public-view" class="w-full max-w-md glass-panel rounded-[2.5rem] p-8 fade-in flex flex-col items-center hidden opacity-0">
+            <div class="flex flex-col items-center mb-10 text-center w-full">
+                <!-- 頭像區塊 (加入更柔和的發光與陰影) -->
+                <div class="relative group avatar-glow">
+                    <div class="absolute -inset-1.5 bg-white/60 rounded-full blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="relative w-[120px] h-[120px] bg-white/50 rounded-full flex items-center justify-center ring-[3px] ring-white/90 overflow-hidden shadow-xl transform transition-transform duration-500 group-hover:scale-105">
+                        <img id="avatar-img" src="" class="w-full h-full object-cover hidden transition-opacity duration-300">
+                    </div>
+                </div>
+                <h1 id="display-name" class="text-3xl font-bold text-gray-900 mt-6 tracking-tight">菜刀</h1>
+                <p id="display-bio" class="text-gray-500 mt-2 font-medium leading-relaxed tracking-wide text-sm"></p>
+            </div>
+            
+            <!-- 連結列表容器 -->
+            <div id="links-container" class="space-y-[14px] w-full"></div>
+            
+            <footer class="mt-12 pt-2 flex justify-center w-full">
+                <button onclick="handleSecretTrigger()" class="text-gray-400/60 text-[10px] tracking-[0.2em] hover:text-gray-500 transition-colors font-semibold px-6 py-3 rounded-full active:scale-90">
+                    © 2026 CAIDAO
+                </button>
+            </footer>
+        </div>
+
+        <!-- 登入視窗 -->
+        <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/5 backdrop-blur-2xl hidden opacity-0 transition-opacity duration-300">
+            <div class="w-full max-w-sm glass-panel p-8 rounded-[2rem] shadow-2xl transform scale-95 transition-transform duration-300" id="admin-modal-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-800 tracking-tight">安全驗證</h2>
+                    <button onclick="closeAdmin()" class="text-gray-400 hover:text-gray-700 transition-colors p-1.5 bg-white/40 rounded-full active:scale-90"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <input type="password" id="admin-password" placeholder="請輸入密碼" class="w-full px-5 py-4 rounded-2xl border border-white/60 mb-4 outline-none focus:ring-[3px] focus:ring-blue-300/50 focus:bg-white/90 bg-white/50 placeholder-gray-400 text-gray-800 transition shadow-sm font-medium">
+                <button onclick="verifyAdmin()" id="login-btn" class="w-full bg-black/90 hover:bg-black text-white py-4 rounded-2xl font-semibold transition-all shadow-lg active:scale-[0.97]">進入後台</button>
+                <p id="login-error" class="text-red-500 text-sm mt-4 text-center h-4 font-medium tracking-wide"></p>
+            </div>
+        </div>
+
+        <!-- 管理介面 -->
+        <div id="admin-view" class="w-full max-w-xl glass-panel rounded-[2.5rem] p-6 hidden flex-col opacity-0 transition-opacity duration-500">
+            <div class="flex justify-between items-center mb-6 bg-white/50 p-4 rounded-[1.5rem] border border-white/70 shadow-sm backdrop-blur-md">
+                <h2 class="font-bold text-gray-800 tracking-wide ml-2">內容管理</h2>
+                <div class="flex gap-2">
+                    <button onclick="saveChanges()" id="save-btn" class="bg-blue-500/90 hover:bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition shadow-md active:scale-95">儲存發佈</button>
+                    <button onclick="location.reload()" class="bg-white/80 hover:bg-white text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95 shadow-sm">退出</button>
+                </div>
+            </div>
+            <div class="space-y-6 overflow-y-auto max-h-[65vh] no-scrollbar pr-1 pb-4">
+                <div class="space-y-3 bg-white/40 p-6 rounded-[1.5rem] border border-white/60 shadow-sm transition-all focus-within:bg-white/60">
+                    <label class="text-[11px] font-bold text-gray-500 tracking-[0.15em] uppercase ml-1">個人資料</label>
+                    <input type="text" id="edit-avatar" placeholder="頭像網址 (貼上圖片網址即可顯示)" class="w-full px-4 py-3.5 rounded-[1rem] border-none bg-white/60 focus:bg-white transition outline-none text-sm shadow-sm font-medium">
+                    <input type="text" id="edit-name" placeholder="顯示名稱" class="w-full px-4 py-3.5 rounded-[1rem] border-none bg-white/60 focus:bg-white transition outline-none font-bold shadow-sm">
+                    <textarea id="edit-bio" placeholder="自我介紹" class="w-full px-4 py-3.5 rounded-[1rem] border-none bg-white/60 focus:bg-white transition outline-none resize-none h-24 shadow-sm font-medium text-sm"></textarea>
+                </div>
+                <div class="space-y-3 bg-white/40 p-6 rounded-[1.5rem] border border-white/60 shadow-sm transition-all focus-within:bg-white/60">
+                    <label class="text-[11px] font-bold text-gray-500 tracking-[0.15em] uppercase ml-1">新增按鈕</label>
+                    <input type="text" id="new-title" placeholder="標題 (例如：Discord)" class="w-full px-4 py-3.5 rounded-[1rem] border-none bg-white/60 focus:bg-white transition outline-none font-bold shadow-sm">
+                    <input type="url" id="new-url" placeholder="完整網址 (https://...)" class="w-full px-4 py-3.5 rounded-[1rem] border-none bg-white/60 focus:bg-white transition outline-none text-sm shadow-sm font-medium">
+                    <button onclick="addLink()" class="w-full bg-white/90 hover:bg-white text-blue-600 py-3.5 rounded-[1rem] font-bold shadow-sm transition active:scale-[0.97]">新增至列表</button>
+                </div>
+                <div id="admin-links-list" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbz4Hs-n8TbG7OmgmJlttXIS1f7diJwuWug2RPS-QVCY1RUgja0C-VSiKO9CwF6wHMRu1A/exec";
+        
+        const DEFAULT_LINKS = [
+            { id: 't1', title: 'TikTok', url: 'https://www.tiktok.com/@cai._.dao?_r=1&_t=ZS-93RpiQUwpKU', description: '@cai._.dao' },
+            { id: 'y1', title: 'YouTube', url: 'https://youtube.com/@cai_dao?si=jepb8WFLqI00tzNw', description: '訂閱我看更多影片' },
+            { id: 'i1', title: 'Instagram', url: 'https://www.instagram.com/cai_.dao?igsh=MTd1enJyY2tneWZ2ag%3D%3D&utm_source=qr', description: 'cai_.dao' },
+            { id: 'd1', title: 'Discord 粉絲群', url: 'https://discord.gg/', description: '點擊加入官方專屬群組' },
+            { id: 'm1', title: '合作信箱', url: 'mailto:cai.dao0617@gmail.com', description: 'cai.dao0617@gmail.com' }
+        ];
+
+        const OFFICIAL_ICONS = {
+            tiktok: `<svg class="w-[22px] h-[22px]" viewBox="0 0 448 512" fill="currentColor"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></svg>`,
+            youtube: `<svg class="w-[22px] h-[22px]" viewBox="0 0 576 512" fill="currentColor"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>`,
+            instagram: `<svg class="w-[22px] h-[22px]" viewBox="0 0 448 512" fill="currentColor"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>`,
+            discord: `<svg class="w-[22px] h-[22px]" viewBox="0 0 640 512" fill="currentColor"><path d="M524.531,69.836a1.5,1.5,0,0,0-.764-.7A485.065,485.065,0,0,0,404.081,32.03a1.816,1.816,0,0,0-1.923.91,337.461,337.461,0,0,0-14.9,30.6,447.848,447.848,0,0,0-134.506,0,309.541,309.541,0,0,0-15.135-30.6,1.89,1.89,0,0,0-1.924-.91A483.689,483.689,0,0,0,116.085,69.137a1.712,1.712,0,0,0-.788.676C39.068,183.651,18.186,294.69,28.43,404.354a2.016,2.016,0,0,0,.765,1.375A487.666,487.666,0,0,0,176.02,479.918a1.9,1.9,0,0,0,2.063-.276c8.334-11.365,15.932-23.237,22.755-35.539a1.821,1.821,0,0,0-1.009-2.637,322.6,322.6,0,0,1-44.59-21.579,1.884,1.884,0,0,1-.184-3.125c3.08-2.316,6.134-4.721,9.117-7.228a1.83,1.83,0,0,1,1.916-.27c95.347,43.435,198.541,43.435,292.83,0a1.831,1.831,0,0,1,1.916.27c2.983,2.507,6.037,4.912,9.117,7.228a1.885,1.885,0,0,1-.184,3.125,321.41,321.41,0,0,1-44.59,21.579,1.82,1.82,0,0,0-1.009,2.637c6.823,12.3,14.421,24.174,22.755,35.539a1.9,1.9,0,0,0,2.063.276A487.416,487.416,0,0,0,611.57,405.729a1.986,1.986,0,0,0,.765-1.375C623.75,283.473,593.619,174.524,524.531,69.836ZM222.491,337.58c-28.972,0-52.844-26.587-52.844-59.239S193.056,219.1,222.491,219.1c29.665,0,53.306,26.82,52.843,59.239C275.334,310.993,251.924,337.58,222.491,337.58Zm195.38,0c-28.971,0-52.843-26.587-52.843-59.239S388.437,219.1,417.871,219.1c29.667,0,53.307,26.82,52.844,59.239C470.715,310.993,447.538,337.58,417.871,337.58Z"/></svg>`,
+            mail: `<svg class="w-[22px] h-[22px]" viewBox="0 0 512 512" fill="currentColor"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg>`
+        };
+
+        let localData = { profile: {}, links: [] };
+        let sessionPassword = "";
+        let triggerCount = 0;
+
+        function showElement(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.remove('opacity-0'), 20);
+            if(id === 'admin-modal') {
+                setTimeout(() => document.getElementById('admin-modal-content').classList.remove('scale-95'), 20);
+            }
+        }
+        
+        function hideElement(id) {
+            const el = document.getElementById(id);
+            el.classList.add('opacity-0');
+            if(id === 'admin-modal') {
+                document.getElementById('admin-modal-content').classList.add('scale-95');
+            }
+            setTimeout(() => el.classList.add('hidden'), 350);
+        }
+
+        function handleSecretTrigger() {
+            triggerCount++;
+            if (triggerCount >= 3) { showElement('admin-modal'); triggerCount = 0; }
+            setTimeout(() => { triggerCount = 0; }, 2000);
+        }
+
+        function closeAdmin() { hideElement('admin-modal'); }
+
+        async function verifyAdmin() {
+            const pwdInput = document.getElementById('admin-password');
+            const errorMsg = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+            
+            if (!pwdInput.value) return;
+            sessionPassword = pwdInput.value;
+            btn.textContent = "驗證中...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ password: sessionPassword, profile: localData.profile, links: localData.links.length > 0 ? localData.links : DEFAULT_LINKS })
+                });
+                const result = await res.json();
+                
+                if (result.success) {
+                    hideElement('admin-modal');
+                    hideElement('public-view');
+                    setTimeout(() => showElement('admin-view'), 400);
+                    if (localData.links.length === 0) localData.links = DEFAULT_LINKS;
+                    initAdminForm();
+                } else {
+                    errorMsg.textContent = "密碼錯誤，請重新輸入";
+                    btn.textContent = "進入後台";
+                    btn.disabled = false;
+                    sessionPassword = "";
+                }
+            } catch (e) { errorMsg.textContent = "連線失敗，請檢查網路"; btn.disabled = false; }
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch(GAS_URL);
+                localData = await response.json();
+                
+                // --- 透過程式碼強制攔截與修改雲端資料 ---
+                if (!localData.links || localData.links.length === 0) {
+                    localData.links = DEFAULT_LINKS;
+                } else {
+                    // 1. 強制過濾掉名稱包含「直播帳號」的連結
+                    localData.links = localData.links.filter(link => !link.title.includes('直播帳號'));
+                    
+                    // 2. 強制將名稱包含「發片帳號」的連結改名為「TikTok」
+                    localData.links.forEach(link => {
+                        if (link.title.includes('發片帳號')) {
+                            link.title = 'TikTok';
+                        }
+                    });
+                }
+                // ----------------------------------------
+                
+                renderPublicUI();
+                hideElement('loading-state');
+                setTimeout(() => showElement('public-view'), 300);
+                lucide.createIcons();
+            } catch (e) { 
+                document.getElementById('loading-state').innerHTML = "<p class='text-gray-600 font-medium'>網路不給力，請重新整理 ↻</p>"; 
+            }
+        }
+
+        function renderPublicUI() {
+            document.getElementById('display-name').textContent = localData.profile.name || "菜刀";
+            document.getElementById('display-bio').textContent = localData.profile.bio || "歡迎關注我的頻道！✨";
+            
+            const avatarUrl = localData.profile.avatarImage || "https://raw.githubusercontent.com/CaiDao0617/File/main/CaiDao.png";
+            const avatarImg = document.getElementById('avatar-img');
+            if (avatarUrl) {
+                avatarImg.src = avatarUrl;
+                avatarImg.classList.remove('hidden');
+            } else {
+                avatarImg.src = "";
+                avatarImg.classList.add('hidden');
+            }
+            
+            let linksHTML = '';
+            
+            localData.links.forEach(link => {
+                let iconHtml = '<i data-lucide="sparkles" class="w-[22px] h-[22px]"></i>'; 
+                const urlStr = link.url.toLowerCase();
+                
+                if (urlStr.includes('tiktok')) iconHtml = OFFICIAL_ICONS.tiktok;
+                else if (urlStr.includes('youtube')) iconHtml = OFFICIAL_ICONS.youtube;
+                else if (urlStr.includes('instagram')) iconHtml = OFFICIAL_ICONS.instagram;
+                else if (urlStr.includes('discord')) iconHtml = OFFICIAL_ICONS.discord;
+                else if (urlStr.includes('mail') || urlStr.includes('@')) iconHtml = OFFICIAL_ICONS.mail;
+
+                linksHTML += `
+                    <a href="${link.url}" target="_blank" class="glass-card block p-[18px] rounded-[24px] group outline-none">
+                        <div class="flex items-center gap-4">
+                            <!-- 蘋果風 Icon 框框，套用專屬玻璃邊框陰影 -->
+                            <div class="glass-icon w-12 h-12 rounded-[14px] flex items-center justify-center text-gray-700">
+                                ${iconHtml}
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors tracking-wide">${link.title}</h3>
+                                <p class="text-gray-500 text-[13px] mt-0.5">${link.description || ''}</p>
+                            </div>
+                            <div class="w-8 h-8 flex items-center justify-center">
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300 group-hover:translate-x-1 group-hover:text-blue-500 transition-transform duration-300"></i>
+                            </div>
+                        </div>
+                    </a>`;
+            });
+            
+            document.getElementById('links-container').innerHTML = linksHTML;
+            if(window.lucide) lucide.createIcons();
+        }
+
+        function initAdminForm() {
+            document.getElementById('edit-name').value = localData.profile.name || "菜刀";
+            document.getElementById('edit-bio').value = localData.profile.bio || "";
+            document.getElementById('edit-avatar').value = localData.profile.avatarImage || "";
+            renderAdminLinks();
+        }
+
+        function renderAdminLinks() {
+            let listHTML = `<label class="text-[11px] font-bold text-gray-500 tracking-[0.15em] uppercase ml-1 mb-3 block">已新增的連結</label>`;
+            localData.links.forEach((link, index) => {
+                listHTML += `
+                    <div class="bg-white/50 p-4 rounded-[1.25rem] flex items-center justify-between border border-white/80 shadow-sm transition-all hover:bg-white/80 mb-3 group">
+                        <div class="flex-1 truncate pr-4">
+                            <b class="text-gray-800 text-sm">${link.title}</b><br>
+                            <small class="text-gray-500 font-medium">${link.url}</small>
+                        </div>
+                        <div class="flex gap-2">
+                             <button onclick="moveLink(${index}, -1)" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/80 text-gray-400 hover:text-blue-600 hover:bg-white transition shadow-sm active:scale-90"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                             <button onclick="deleteLink(${index})" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/80 text-gray-400 hover:text-red-500 hover:bg-white transition shadow-sm active:scale-90 opacity-0 group-hover:opacity-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('admin-links-list').innerHTML = listHTML;
+            lucide.createIcons();
+        }
+
+        function addLink() {
+            const t = document.getElementById('new-title'); 
+            const u = document.getElementById('new-url');
+            if(!t.value || !u.value) return alert("請輸入標題和網址！");
+            localData.links.unshift({ id: Date.now().toString(), title: t.value, url: u.value, description: '' });
+            t.value = ""; u.value = ""; 
+            renderAdminLinks();
+        }
+
+        function deleteLink(i) { 
+            if(confirm("確定要刪除這個連結嗎？")) {
+                localData.links.splice(i, 1); 
+                renderAdminLinks(); 
+            }
+        }
+
+        function moveLink(i, dir) { 
+            const target = i + dir; 
+            if (target >= 0 && target < localData.links.length) { 
+                [localData.links[i], localData.links[target]] = [localData.links[target], localData.links[i]]; 
+                renderAdminLinks(); 
+            } 
+        }
+
+        async function saveChanges() {
+            const btn = document.getElementById('save-btn');
+            btn.textContent = "正在發佈..."; btn.disabled = true;
+            localData.profile.name = document.getElementById('edit-name').value;
+            localData.profile.bio = document.getElementById('edit-bio').value;
+            localData.profile.avatarImage = document.getElementById('edit-avatar').value;
+            
+            try {
+                const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ ...localData, password: sessionPassword }) });
+                const result = await res.json();
+                if(result.success) {
+                    alert("✅ 儲存成功！");
+                    location.reload();
+                } else {
+                    alert("❌ 儲存失敗：" + result.msg);
+                }
+            } catch (e) { alert("網路異常，請稍後再試"); }
+            btn.textContent = "儲存發佈"; btn.disabled = false;
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
